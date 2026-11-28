@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sangeeth & Geethanjalie · Wedding Highlights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #d9b57c;
+    --gold-light: #f6e2b8;
+    --gold-soft: rgba(217, 181, 124, 0.28);
+    --velvet: #2a1119;
+    --velvet-dark: #120609;
+    --ink: #07070b;
+    --ivory: #f7f0e4;
+    --serif: 'Cormorant Garamond', 'Times New Roman', serif;
+    --sans: 'Montserrat', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+
+  body {
+    font-family: var(--sans);
+    color: var(--ivory);
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, #2b2538 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 100% 100%, #1e1322 0%, transparent 70%),
+      var(--ink);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.locked { overflow: hidden; height: 100vh; }
+
+  /* ---------- Ambient layers ---------- */
+  #dust {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .cursor-glow {
+    position: fixed;
+    left: 0; top: 0;
+    width: 520px; height: 520px;
+    margin: -260px 0 0 -260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(217,181,124,0.13) 0%, rgba(217,181,124,0.04) 40%, transparent 70%);
+    pointer-events: none;
+    z-index: 2;
+    mix-blend-mode: screen;
+  }
+  @media (hover: none) { .cursor-glow { display: none; } }
+
+  /* ---------- Curtain ---------- */
+  .curtain {
+    position: fixed; inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    perspective: 1600px;
+  }
+  .panel {
+    position: absolute; top: -2%; bottom: -2%;
+    width: 51%;
+    overflow: hidden;
+    background: linear-gradient(180deg, #4b1d2b 0%, var(--velvet) 50%, var(--velvet-dark) 100%);
+    box-shadow: inset 0 0 160px rgba(0,0,0,0.75);
+    will-change: transform;
+  }
+  .panel.left  { left: 0;  transform-origin: left top; }
+  .panel.right { right: 0; transform-origin: right top; }
+
+  .panel .folds {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg,
+      rgba(0,0,0,0.55) 0px, rgba(0,0,0,0) 22px,
+      rgba(255,240,220,0.05) 34px, rgba(0,0,0,0) 50px,
+      rgba(0,0,0,0.4) 68px, rgba(0,0,0,0) 90px);
+    mix-blend-mode: multiply;
+  }
+  .panel .sheen {
+    position: absolute; top: 0; bottom: 0;
+    width: 45%;
+    left: -60%;
+    background: linear-gradient(90deg, transparent, rgba(246,226,184,0.16), transparent);
+    animation: sheen 8s linear infinite;
+  }
+  .panel.right .sheen { animation-delay: -4s; }
+  @keyframes sheen { to { left: 120%; } }
+
+  .panel::before, .panel::after {
+    content: "";
+    position: absolute; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, transparent, var(--gold) 20%, var(--gold-light) 50%, var(--gold) 80%, transparent);
+    opacity: 0.9;
+  }
+  .panel.left::after  { right: 0; }
+  .panel.right::before { left: 0; }
+
+  .valance {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 96px;
+    background: linear-gradient(180deg, #5a2536 0%, #3a1624 70%, #2a1119 100%);
+    border-bottom: 1px solid var(--gold);
+    box-shadow: 0 18px 50px rgba(0,0,0,0.7);
+    z-index: 2;
+  }
+  .valance::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: -14px;
+    height: 14px;
+    background: radial-gradient(circle at 12px 0, var(--gold) 5px, transparent 6px) repeat-x;
+    background-size: 36px 14px;
+    opacity: 0.5;
+  }
+
+  .seal-wrap {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .seal {
+    text-align: center;
+    width: min(94vw, 960px);
+    padding: 0 20px;
+    pointer-events: auto;
+  }
+  .monogram {
+    width: 150px; height: 150px;
+    margin: 0 auto 14px;
+    display: block;
+    overflow: visible;
+  }
+  .ring {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1;
+    stroke-linecap: round;
+  }
+  .tick {
+    stroke: var(--gold);
+    stroke-width: 1;
+    opacity: 0;
+  }
+  .initials {
+    font-family: var(--serif);
+    font-size: 40px;
+    font-weight: 300;
+    fill: var(--gold-light);
+    text-anchor: middle;
+    dominant-baseline: central;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+  }
+  .initials .amp-s {
+    font-style: italic;
+    fill: var(--gold);
+  }
+
+  .seal-small {
+    font-size: 0.66rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 400;
+  }
+  .seal-names {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(1.9rem, 6vw, 4rem);
+    white-space: nowrap;
+    line-height: 1.05;
+    margin: 16px 0 14px;
+    perspective: 600px;
+  }
+  .seal-names .amp {
+    font-style: italic;
+    color: var(--gold);
+    margin: 0 0.12em;
+  }
+  .seal-text {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.15rem, 2.6vw, 1.35rem);
+    line-height: 1.5;
+    max-width: 480px;
+    margin: 0 auto;
+    opacity: 0.9;
+  }
+  .seal-line {
+    width: 200px; height: 1px;
+    margin: 22px auto 0;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: scaleX(0);
+  }
+  .seal-date {
+    font-size: 0.7rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    margin-top: 16px;
+    opacity: 0.85;
+  }
+  .enter-btn {
+    margin-top: 34px;
+    padding: 16px 48px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.5s, box-shadow 0.5s;
+    isolation: isolate;
+  }
+  .enter-btn::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: var(--gold);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.6s cubic-bezier(.2,.8,.2,1);
+    z-index: -1;
+  }
+  .enter-btn:hover { color: var(--ink); box-shadow: 0 0 40px rgba(217,181,124,0.45); }
+  .enter-btn:hover::before { transform: scaleY(1); }
+
+  .curtain.gone { display: none; }
+
+  /* ---------- Site ---------- */
+  main {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+    padding: 80px 22px 60px;
+  }
+
+  .eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(1.9rem, 6.4vw, 5.4rem);
+    white-space: nowrap;
+    line-height: 0.95;
+    margin: 22px 0 16px;
+    perspective: 800px;
+  }
+  h1 .amp {
+    font-style: italic;
+    color: var(--gold);
+    font-weight: 300;
+    margin: 0 0.1em;
+  }
+  h1 .ch, .seal-names .ch { display: inline-block; will-change: transform; }
+
+  .date {
+    font-size: 0.78rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+
+  .wish {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+    line-height: 1.55;
+    max-width: 680px;
+    margin: 26px auto 0;
+  }
+  .wish .wd { display: inline-block; }
+
+  /* Video stage */
+  .stage-wrap {
+    width: 100%; max-width: 920px;
+    margin-top: 56px;
+    perspective: 1400px;
+  }
+  .stage-inner {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 18px;
+    background: #000;
+    transform-style: preserve-3d;
+    box-shadow:
+      0 40px 100px rgba(0,0,0,0.7),
+      0 0 0 1px var(--gold-soft),
+      0 0 120px rgba(217,181,124,0.08);
+  }
+  .stage-inner .frame {
+    position: absolute; inset: 0;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .stage-inner iframe {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    border: 0;
+  }
+  .stage-inner::after {
+    content: "";
+    position: absolute; inset: -1px;
+    border-radius: 18px;
+    padding: 1px;
+    background: linear-gradient(115deg, transparent 35%, var(--gold-light) 50%, transparent 65%);
+    background-size: 300% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: shimmer 5s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes shimmer { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+
+  .tagline {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.5rem, 3.6vw, 2.2rem);
+    line-height: 1.4;
+    max-width: 700px;
+    margin-top: 72px;
+  }
+  .tagline .wd { display: inline-block; }
+
+  .download { margin-top: 44px; }
+
+  .btn {
+    display: inline-block;
+    position: relative;
+    padding: 18px 50px;
+    border-radius: 999px;
+    background: linear-gradient(120deg, var(--gold), var(--gold-light), var(--gold));
+    background-size: 220% auto;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    box-shadow: 0 14px 40px rgba(217,181,124,0.25);
+    transition: background-position 0.8s, box-shadow 0.4s;
+  }
+  .btn:hover {
+    background-position: right center;
+    box-shadow: 0 18px 50px rgba(217,181,124,0.45);
+  }
+  .btn.disabled { opacity: 0.45; pointer-events: none; }
+
+  .alt-link {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-decoration: none;
+    opacity: 0.85;
+    background-image: linear-gradient(var(--gold), var(--gold));
+    background-size: 0 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size 0.5s;
+    padding-bottom: 3px;
+  }
+  .alt-link:hover { background-size: 100% 1px; }
+
+  .download-note {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.2rem, 2.6vw, 1.5rem);
+    margin-bottom: 22px;
+    opacity: 0.9;
+  }
+  .notice { margin-top: 16px; font-size: 0.78rem; opacity: 0.55; }
+
+  footer {
+    margin-top: 80px;
+    font-size: 0.66rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    opacity: 0.45;
+  }
+
+  @media (max-width: 600px) {
+    .monogram { width: 120px; height: 120px; }
+    .enter-btn { padding: 14px 36px; }
+    .btn { padding: 16px 38px; }
+    main { padding-top: 60px; }
+    .valance { height: 70px; }
+  }
+
+  .stage-inner:fullscreen,
+  .stage-inner:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100vh !important;
+    aspect-ratio: auto !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    background: #000;
+    box-shadow: none;
+  }
+  .stage-inner:fullscreen .frame,
+  .stage-inner:-webkit-full-screen .frame { border-radius: 0; }
+
+  @media (max-width: 400px) {
+    .seal-names { font-size: 1.85rem; }
+    .seal-text { font-size: 1.05rem; }
+    .monogram { width: 96px; height: 96px; }
+  }
+  @media (max-height: 640px) {
+    .monogram { width: 88px; height: 88px; margin-bottom: 8px; }
+    .seal-small { font-size: 0.6rem; }
+    .seal-line { margin-top: 12px; }
+    .enter-btn { margin-top: 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel .sheen, .stage-inner::after { animation: none; }
+  }
+</style>
+</head>
+<body class="locked">
+
+<canvas id="dust"></canvas>
+<div class="cursor-glow" id="glow"></div>
+
+<!-- ============ FULL-SITE CURTAIN (invitation screen) ============ -->
+<div class="curtain" id="curtain">
+  <div class="panel left"><div class="folds"></div><div class="sheen"></div></div>
+  <div class="panel right"><div class="folds"></div><div class="sheen"></div></div>
+  <div class="valance"></div>
+
+  <div class="seal-wrap">
+    <div class="seal" id="seal">
+      <svg class="monogram" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f6e2b8"/>
+            <stop offset="1" stop-color="#b8905a"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring" cx="100" cy="100" r="94" stroke="url(#goldGrad)"/>
+        <circle class="ring" cx="100" cy="100" r="86" stroke-dasharray="1 5" style="opacity:.7"/>
+        <g id="ticks"></g>
+        <text class="initials" x="100" y="102">
+          <tspan>S</tspan><tspan class="amp-s" dx="2"> &amp; </tspan><tspan>G</tspan>
+        </text>
+      </svg>
+
+      <p class="seal-small">Wedding Highlights</p>
+      <h2 class="seal-names" id="sealNames"></h2>
+      <p class="seal-text">You are invited to relive the moments we captured: the glances, the laughter and the vows.</p>
+      <div class="seal-line"></div>
+      <p class="seal-date" id="sealDate"></p>
+      <button class="enter-btn" id="enterBtn">Enter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SITE ============ -->
+<main>
+  <p class="eyebrow" id="eyebrow">A Film Made With Love</p>
+
+  <h1 id="title"></h1>
+
+  <p class="date" id="weddingDate"></p>
+  <p class="wish" id="wishText"></p>
+
+  <div class="stage-wrap" id="stageWrap">
+    <div class="stage-inner" id="stage">
+      <div class="frame">
+        <iframe id="player" allow="autoplay; fullscreen" allowfullscreen title="Wedding highlights"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <p class="tagline" id="tagline"></p>
+
+  <div class="download" id="download">
+    <p class="download-note">Keep these moments on your device, forever.</p>
+    <a class="btn" id="downloadBtn" href="#" download>Save to My Device</a><br>
+    <a class="alt-link" id="openLink" href="#" target="_blank" rel="noopener">Open in Google Drive</a>
+    <p class="notice" id="notice"></p>
+  </div>
+
+  <footer id="footer"></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+  /* =========================================================
+     EDIT THIS SECTION ONLY
+     ========================================================= */
+  const CONFIG = {
+    brideName: "Geethanjalie",
+    groomName: "Sangeeth",
+    weddingDate: "5th November",
+    wishes: "Two hearts chose each other, and we were honored to capture every glance, every laugh and every vow. May your story keep unfolding with the same warmth you shared on your special day.",
+    tagline: "Wishing you a happy married life and a lifetime of beautiful moments together.",
+    // Paste only the ID from your Drive link:
+    // https://drive.google.com/file/d/THIS_PART_IS_THE_ID/view
+    driveFileId: "PASTE_FILE_ID_HERE",
+    footer: "Filmed by Bird Eye Studio",
+    autoOpenAfterMs: 0      // 0 = curtain stays closed until guest clicks Enter
+  };
+  /* ========================================================= */
+
+  const $ = (s) => document.querySelector(s);
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* ---------- Helpers: split text into spans ---------- */
+  function splitChars(el, text) {
+    el.textContent = "";
+    const out = [];
+    for (const c of text) {
+      const s = document.createElement("span");
+      s.className = "ch";
+      s.textContent = c === " " ? "\u00a0" : c;
+      el.appendChild(s);
+      out.push(s);
+    }
+    return out;
+  }
+  function splitWords(el, text) {
+    el.textContent = "";
+    const words = text.trim().split(/\s+/);
+    return words.map((w, i) => {
+      const s = document.createElement("span");
+      s.className = "wd";
+      s.textContent = w;
+      el.appendChild(s);
+      if (i < words.length - 1) el.appendChild(document.createTextNode(" "));
+      return s;
+    });
+  }
+
+  /* ---------- Build monogram ticks (clean, evenly spaced) ---------- */
+  (function buildTicks() {
+    const g = $("#ticks");
+    for (let i = 0; i < 60; i++) {
+      const a = (i / 60) * Math.PI * 2;
+      const major = i % 5 === 0;
+      const r1 = 94, r2 = major ? 84 : 89;
+      const line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("class", "tick");
+      line.setAttribute("x1", 100 + Math.cos(a) * r1);
+      line.setAttribute("y1", 100 + Math.sin(a) * r1);
+      line.setAttribute("x2", 100 + Math.cos(a) * r2);
+      line.setAttribute("y2", 100 + Math.sin(a) * r2);
+      if (major) line.setAttribute("stroke-width", "1.6");
+      g.appendChild(line);
+    }
+  })();
+
+  /* ---------- Fill content ---------- */
+  const title = $("#title");
+  const sealNames = $("#sealNames");
+  title.textContent = "";
+  sealNames.textContent = "";
+
+  function buildNames(container) {
+    const parts = [
+      { t: CONFIG.brideName, amp: false },
+      { t: "&", amp: true },
+      { t: CONFIG.groomName, amp: false }
+    ];
+    let all = [];
+    parts.forEach((p) => {
+      const span = document.createElement("span");
+      if (p.amp) span.className = "amp";
+      container.appendChild(span);
+      all = all.concat(splitChars(span, p.t));
+    });
+    return all;
+  }
+  const titleChars = buildNames(title);
+  const sealChars = buildNames(sealNames);
+
+  $("#sealDate").textContent = CONFIG.weddingDate;
+  $("#weddingDate").textContent = CONFIG.weddingDate;
+  const wishWords = splitWords($("#wishText"), CONFIG.wishes);
+  const tagWords = splitWords($("#tagline"), CONFIG.tagline);
+  $("#footer").textContent = CONFIG.footer;
+
+  /* ---------- Drive links ---------- */
+  const id = CONFIG.driveFileId.trim();
+  const hasId = id && id !== "PASTE_FILE_ID_HERE";
+  const downloadBtn = $("#downloadBtn");
+  const openLink = $("#openLink");
+  if (hasId) {
+    $("#player").src = `https://drive.google.com/file/d/${id}/preview`;
+    downloadBtn.href = `https://drive.google.com/uc?export=download&id=${id}`;
+    openLink.href = `https://drive.google.com/file/d/${id}/view`;
+  } else {
+    $("#notice").textContent = "Add your Google Drive file ID in the CONFIG section to activate the highlights.";
+    downloadBtn.classList.add("disabled");
+    openLink.style.display = "none";
+  }
+
+  /* ---------- Fullscreen player (browsers only allow this after a click) ---------- */
+  function enterFullscreen() {
+    if (!hasId) return;
+    const el = $("#stage");
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) return;
+    try {
+      const p = req.call(el);
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  }
+
+  /* ---------- Particle canvas (gold dust) ---------- */
+  const canvas = $("#dust");
+  const ctx = canvas.getContext("2d");
+  let W = 0, H = 0, dpr = 1;
+  const mouse = { x: -9999, y: -9999 };
+  let particles = [];
+
+  function makeParticle(randomY) {
+    return {
+      x: Math.random() * W,
+      y: randomY ? Math.random() * H : H + 10,
+      r: Math.random() * 1.6 + 0.4,
+      vy: -(Math.random() * 0.35 + 0.08),
+      vx: (Math.random() - 0.5) * 0.2,
+      a: Math.random() * 0.6 + 0.25,
+      ph: Math.random() * Math.PI * 2
+    };
+  }
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = W < 700 ? 60 : 120;
+    particles = Array.from({ length: count }, () => makeParticle(true));
+  }
+  function drawDust(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of particles) {
+      p.y += p.vy;
+      p.x += p.vx + Math.sin(t * 0.0006 + p.ph) * 0.12;
+      const dx = p.x - mouse.x, dy = p.y - mouse.y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 140 && d > 0.01) { p.x += (dx / d) * 1.4; p.y += (dy / d) * 1.4; }
+      if (p.y < -10) Object.assign(p, makeParticle(false));
+      const alpha = p.a * (0.55 + 0.45 * Math.sin(t * 0.0015 + p.ph));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(246,226,184,${alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(drawDust);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  if (!reduceMotion) requestAnimationFrame(drawDust);
+
+  /* ---------- Cursor glow ---------- */
+  const glow = $("#glow");
+  if (finePointer && window.gsap) {
+    const qx = gsap.quickTo(glow, "x", { duration: 0.6, ease: "power3" });
+    const qy = gsap.quickTo(glow, "y", { duration: 0.6, ease: "power3" });
+    window.addEventListener("mousemove", (e) => {
+      qx(e.clientX); qy(e.clientY);
+      mouse.x = e.clientX; mouse.y = e.clientY;
+    });
+  } else {
+    glow.style.display = "none";
+  }
+
+  /* =========================================================
+     ANIMATION (needs GSAP; if offline the site still shows)
+     ========================================================= */
+  const curtain = $("#curtain");
+  const enterBtn = $("#enterBtn");
+  let opened = false;
+  let sway = [];
+
+  if (!window.gsap) {
+    curtain.classList.add("gone");
+    document.body.classList.remove("locked");
+  } else {
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Prepare ring strokes for drawing
+    document.querySelectorAll(".ring").forEach((c) => {
+      const len = 2 * Math.PI * Number(c.getAttribute("r"));
+      c.style.strokeDasharray = len;
+      c.style.strokeDashoffset = len;
+    });
+
+    // Hide site content until the curtain opens
+    gsap.set([".eyebrow", titleChars, "#weddingDate", wishWords, tagWords, "#download", "footer"], { opacity: 0 });
+    gsap.set(titleChars, { yPercent: 110, rotateX: -80, transformOrigin: "50% 100%" });
+    gsap.set("#stageWrap", { rotateX: 30, y: 120, scale: 0.9 });
+
+    // ----- Invitation intro -----
+    const intro = gsap.timeline({ delay: 0.4 });
+    intro
+      .to(".ring", { strokeDashoffset: 0, duration: 2.2, stagger: 0.3, ease: "power2.inOut" })
+      .to(".tick", { opacity: 0.8, duration: 0.6, stagger: { each: 0.02, from: "start" }, ease: "power1.out" }, "-=1")
+      .fromTo(".initials", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.2, ease: "back.out(1.4)" }, "-=0.6")
+      .from(sealChars, {
+        yPercent: 110, rotateX: -90, opacity: 0,
+        transformOrigin: "50% 100%", stagger: 0.05, duration: 1, ease: "expo.out"
+      }, "-=0.6")
+      .from(".seal-small", { opacity: 0, y: 12, duration: 0.9 }, "-=0.8")
+      .from(".seal-text", { opacity: 0, y: 14, filter: "blur(6px)", duration: 1.2 }, "-=0.6")
+      .to(".seal-line", { scaleX: 1, duration: 1.2, ease: "expo.out" }, "-=0.6")
+      .from(".seal-date", { opacity: 0, y: 10, duration: 0.9 }, "-=0.6")
+      .from(".enter-btn", { opacity: 0, y: 14, duration: 0.9 }, "-=0.5");
+
+    // Gentle velvet sway while waiting
+    sway.push(gsap.to(".panel.left",  { skewY: 0.5, duration: 4, yoyo: true, repeat: -1, ease: "sine.inOut", transformOrigin: "left top" }));
+    sway.push(gsap.to(".panel.right", { skewY: -0.5, duration: 4, yoyo: true, repeat: -1, ease: "sine.inOut", transformOrigin: "right top" }));
+
+    // ----- Site reveal (runs only after Enter is clicked) -----
+    function revealSite() {
+      const hero = gsap.timeline({ defaults: { ease: "expo.out" } });
+      hero
+        .fromTo(".eyebrow", { letterSpacing: "0.9em" }, { opacity: 1, letterSpacing: "0.42em", duration: 1.8 })
+        .to(titleChars, { yPercent: 0, rotateX: 0, opacity: 1, stagger: 0.04, duration: 1.4 }, "-=1.4")
+        .to("#weddingDate", { opacity: 1, duration: 1 }, "-=0.9")
+        .fromTo(wishWords, { opacity: 0, y: 16, filter: "blur(10px)" },
+                           { opacity: 1, y: 0, filter: "blur(0px)", stagger: 0.035, duration: 1 }, "-=0.7")
+        .to("#stageWrap", { rotateX: 0, y: 0, scale: 1, duration: 2.2 }, "-=1.2")
+        .to("#download", { opacity: 1, duration: 1.2 }, "-=1.4")
+        .to("footer", { opacity: 0.45, duration: 1.2 }, "-=1");
+    }
+
+    function openSite() {
+      if (opened) return;
+      opened = true;
+      document.body.classList.remove("locked");
+      sway.forEach((t) => t.kill());
+      intro.progress(1);
+
+      const open = gsap.timeline({ onComplete: () => curtain.classList.add("gone") });
+      open
+        .to("#seal", { opacity: 0, scale: 0.92, filter: "blur(8px)", duration: 0.8, ease: "power2.in" })
+        .to(".valance", { yPercent: -100, duration: 1.4, ease: "power3.inOut" }, "-=0.4")
+        .to(".panel.left",  { xPercent: -102, skewY: -2, duration: 2.6, ease: "expo.inOut" }, "-=0.9")
+        .to(".panel.right", { xPercent: 102,  skewY: 2,  duration: 2.6, ease: "expo.inOut" }, "<")
+        .call(revealSite, null, "-=1.9");
+    }
+
+    enterBtn.addEventListener("click", () => {
+      enterFullscreen();
+      openSite();
+    });
+    if (CONFIG.autoOpenAfterMs > 0) setTimeout(openSite, CONFIG.autoOpenAfterMs);
+
+    // ----- Scroll-linked effects -----
+    gsap.fromTo(tagWords, { opacity: 0.35 }, {
+      opacity: 1, stagger: 0.12,
+      scrollTrigger: { trigger: "#tagline", start: "top 90%", end: "bottom 70%", scrub: true }
+    });
+
+    gsap.fromTo("#stage", { y: 60 }, {
+      y: -60, ease: "none",
+      scrollTrigger: { trigger: "#stageWrap", start: "top bottom", end: "bottom top", scrub: true }
+    });
+
+    gsap.fromTo("#download", { y: 30 }, {
+      y: 0, ease: "power3.out",
+      scrollTrigger: { trigger: "#download", start: "top 90%" }
+    });
+
+    // ----- Desktop interactions -----
+    if (finePointer) {
+      const magnet = (el, strength) => {
+        el.addEventListener("mousemove", (e) => {
+          const r = el.getBoundingClientRect();
+          gsap.to(el, {
+            x: (e.clientX - r.left - r.width / 2) * strength,
+            y: (e.clientY - r.top - r.height / 2) * strength,
+            duration: 0.4, ease: "power3.out"
+          });
+        });
+        el.addEventListener("mouseleave", () =>
+          gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)" }));
+      };
+      magnet(enterBtn, 0.3);
+      magnet(downloadBtn, 0.25);
+
+      const stage = $("#stage");
+      const stageWrap = $("#stageWrap");
+      stageWrap.addEventListener("mousemove", (e) => {
+        const r = stageWrap.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        gsap.to(stage, { rotateY: x * 10, rotateX: -y * 8, duration: 0.6, ease: "power2.out", transformPerspective: 1400 });
+      });
+      stageWrap.addEventListener("mouseleave", () =>
+        gsap.to(stage, { rotateY: 0, rotateX: 0, duration: 1, ease: "elastic.out(1, 0.5)" }));
+
+      const h1 = $("#title");
+      h1.addEventListener("mousemove", (e) => {
+        titleChars.forEach((ch) => {
+          const r = ch.getBoundingClientRect();
+          const d = Math.abs(e.clientX - (r.left + r.width / 2));
+          const k = Math.max(0, 1 - d / 160);
+          gsap.to(ch, { y: -10 * k, duration: 0.35, ease: "power2.out" });
+        });
+      });
+      h1.addEventListener("mouseleave", () => gsap.to(titleChars, { y: 0, duration: 0.8, ease: "elastic.out(1,0.5)" }));
+    }
+  }
+</script>
+</body>
+</html>
