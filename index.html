@@ -844,7 +844,7 @@
     if (CONFIG.autoOpenAfterMs > 0) setTimeout(openSite, CONFIG.autoOpenAfterMs);
 
     // ----- Scroll-linked effects -----
-    gsap.fromTo(tagWords, { opacity: 0.35 }, {
+    gsap.fromTo(tagWords, { opacity: finePointer ? 0.35 : 1 }, {
       opacity: 1, stagger: 0.12,
       scrollTrigger: { trigger: "#tagline", start: "top 90%", end: "bottom 70%", scrub: true }
     });
