@@ -329,6 +329,45 @@
   }
   @keyframes shimmer { from { background-position: 150% 0; } to { background-position: -150% 0; } }
 
+  .stage-inner:fullscreen,
+  .stage-inner:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100vh !important;
+    aspect-ratio: auto !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    background: #000;
+    box-shadow: none;
+  }
+  .stage-inner:fullscreen .frame,
+  .stage-inner:-webkit-full-screen .frame { border-radius: 0; }
+
+  .video-controls {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    margin-top: 22px;
+  }
+  .video-count {
+    font-size: 0.66rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+  .alt-btn {
+    padding: 12px 32px;
+    border: 1px solid var(--gold-soft);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--gold);
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.4s, border-color 0.4s, color 0.4s;
+  }
+  .alt-btn:hover { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .alt-btn[hidden] { display: none; }
+
   .tagline {
     font-family: var(--serif);
     font-style: italic;
@@ -342,19 +381,31 @@
 
   .download { margin-top: 44px; }
 
+  .download-note {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.2rem, 2.6vw, 1.5rem);
+    margin-bottom: 22px;
+    opacity: 0.9;
+  }
+
   .btn {
     display: inline-block;
     position: relative;
     padding: 18px 50px;
+    border: 0;
     border-radius: 999px;
     background: linear-gradient(120deg, var(--gold), var(--gold-light), var(--gold));
     background-size: 220% auto;
     color: var(--ink);
     text-decoration: none;
+    font-family: var(--sans);
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
+    cursor: pointer;
     box-shadow: 0 14px 40px rgba(217,181,124,0.25);
     transition: background-position 0.8s, box-shadow 0.4s;
   }
@@ -380,16 +431,7 @@
     padding-bottom: 3px;
   }
   .alt-link:hover { background-size: 100% 1px; }
-
-  .download-note {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 300;
-    font-size: clamp(1.2rem, 2.6vw, 1.5rem);
-    margin-bottom: 22px;
-    opacity: 0.9;
-  }
-  .notice { margin-top: 16px; font-size: 0.78rem; opacity: 0.55; }
+  .alt-link[hidden] { display: none; }
 
   footer {
     margin-top: 80px;
@@ -406,20 +448,6 @@
     main { padding-top: 60px; }
     .valance { height: 70px; }
   }
-
-  .stage-inner:fullscreen,
-  .stage-inner:-webkit-full-screen {
-    width: 100vw !important;
-    height: 100vh !important;
-    aspect-ratio: auto !important;
-    border-radius: 0 !important;
-    transform: none !important;
-    background: #000;
-    box-shadow: none;
-  }
-  .stage-inner:fullscreen .frame,
-  .stage-inner:-webkit-full-screen .frame { border-radius: 0; }
-
   @media (max-width: 400px) {
     .seal-names { font-size: 1.85rem; }
     .seal-text { font-size: 1.05rem; }
@@ -492,13 +520,17 @@
     </div>
   </div>
 
+  <div class="video-controls" id="videoControls">
+    <p class="video-count" id="videoCount"></p>
+    <button class="alt-btn" id="nextBtn" type="button">Watch next video</button>
+  </div>
+
   <p class="tagline" id="tagline"></p>
 
   <div class="download" id="download">
     <p class="download-note">Keep these moments on your device, forever.</p>
-    <a class="btn" id="downloadBtn" href="#" download>Save to My Device</a><br>
+    <button class="btn" id="downloadBtn" type="button">Save Both to My Device</button><br>
     <a class="alt-link" id="openLink" href="#" target="_blank" rel="noopener">Open in Google Drive</a>
-    <p class="notice" id="notice"></p>
   </div>
 
   <footer id="footer"></footer>
@@ -517,9 +549,12 @@
     weddingDate: "5th November",
     wishes: "Two hearts chose each other, and we were honored to capture every glance, every laugh and every vow. May your story keep unfolding with the same warmth you shared on your special day.",
     tagline: "Wishing you a happy married life and a lifetime of beautiful moments together.",
-    // Paste only the ID from your Drive link:
+    // Paste the ID of each video from its Drive link, in the order you want them played:
     // https://drive.google.com/file/d/THIS_PART_IS_THE_ID/view
-    driveFileId: "PASTE_FILE_ID_HERE",
+    driveFileIds: [
+      "1kBxe4RjyR3qC9h2X4kBdHppephdlyGSt",
+      "1e1ots5wtzliiNnYrfwUeSN2v2TSJWAzN"
+    ],
     footer: "Filmed by Bird Eye Studio",
     autoOpenAfterMs: 0      // 0 = curtain stays closed until guest clicks Enter
   };
@@ -556,7 +591,7 @@
     });
   }
 
-  /* ---------- Build monogram ticks (clean, evenly spaced) ---------- */
+  /* ---------- Build monogram ticks ---------- */
   (function buildTicks() {
     const g = $("#ticks");
     for (let i = 0; i < 60; i++) {
@@ -604,24 +639,57 @@
   const tagWords = splitWords($("#tagline"), CONFIG.tagline);
   $("#footer").textContent = CONFIG.footer;
 
-  /* ---------- Drive links ---------- */
-  const id = CONFIG.driveFileId.trim();
-  const hasId = id && id !== "PASTE_FILE_ID_HERE";
-  const downloadBtn = $("#downloadBtn");
+  /* ---------- Videos (Google Drive) ---------- */
+  const videoIds = CONFIG.driveFileIds
+    .map((v) => v.trim())
+    .filter((v) => v && !v.startsWith("PASTE_"));
+  const hasVideos = videoIds.length > 0;
+  const player = $("#player");
+  const nextBtn = $("#nextBtn");
+  const videoCount = $("#videoCount");
   const openLink = $("#openLink");
-  if (hasId) {
-    $("#player").src = `https://drive.google.com/file/d/${id}/preview`;
-    downloadBtn.href = `https://drive.google.com/uc?export=download&id=${id}`;
+  const downloadBtn = $("#downloadBtn");
+  let current = 0;
+
+  function showVideo(i) {
+    current = i;
+    const id = videoIds[i];
+    player.src = `https://drive.google.com/file/d/${id}/preview`;
     openLink.href = `https://drive.google.com/file/d/${id}/view`;
-  } else {
-    $("#notice").textContent = "Add your Google Drive file ID in the CONFIG section to activate the highlights.";
-    downloadBtn.classList.add("disabled");
-    openLink.style.display = "none";
+    videoCount.textContent = `Video ${i + 1} of ${videoIds.length}`;
+    nextBtn.textContent = i + 1 < videoIds.length ? "Watch next video" : "Watch from the beginning";
   }
+
+  if (hasVideos) {
+    showVideo(0);
+    if (videoIds.length < 2) nextBtn.hidden = true;
+    nextBtn.addEventListener("click", () => {
+      showVideo((current + 1) % videoIds.length);
+    });
+  } else {
+    $("#videoControls").style.display = "none";
+    openLink.hidden = true;
+    downloadBtn.classList.add("disabled");
+  }
+
+  // Download all videos, one after another
+  downloadBtn.addEventListener("click", async () => {
+    if (!hasVideos) return;
+    for (let i = 0; i < videoIds.length; i++) {
+      const a = document.createElement("a");
+      a.href = `https://drive.google.com/uc?export=download&id=${videoIds[i]}`;
+      a.download = "";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (i < videoIds.length - 1) await new Promise((r) => setTimeout(r, 1200));
+    }
+  });
 
   /* ---------- Fullscreen player (browsers only allow this after a click) ---------- */
   function enterFullscreen() {
-    if (!hasId) return;
+    if (!hasVideos) return;
     const el = $("#stage");
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
     if (!req) return;
@@ -705,14 +773,12 @@
   } else {
     gsap.registerPlugin(ScrollTrigger);
 
-    // Prepare ring strokes for drawing
     document.querySelectorAll(".ring").forEach((c) => {
       const len = 2 * Math.PI * Number(c.getAttribute("r"));
       c.style.strokeDasharray = len;
       c.style.strokeDashoffset = len;
     });
 
-    // Hide site content until the curtain opens
     gsap.set([".eyebrow", titleChars, "#weddingDate", wishWords, tagWords, "#download", "footer"], { opacity: 0 });
     gsap.set(titleChars, { yPercent: 110, rotateX: -80, transformOrigin: "50% 100%" });
     gsap.set("#stageWrap", { rotateX: 30, y: 120, scale: 0.9 });
@@ -733,7 +799,6 @@
       .from(".seal-date", { opacity: 0, y: 10, duration: 0.9 }, "-=0.6")
       .from(".enter-btn", { opacity: 0, y: 14, duration: 0.9 }, "-=0.5");
 
-    // Gentle velvet sway while waiting
     sway.push(gsap.to(".panel.left",  { skewY: 0.5, duration: 4, yoyo: true, repeat: -1, ease: "sine.inOut", transformOrigin: "left top" }));
     sway.push(gsap.to(".panel.right", { skewY: -0.5, duration: 4, yoyo: true, repeat: -1, ease: "sine.inOut", transformOrigin: "right top" }));
 
@@ -805,6 +870,7 @@
       };
       magnet(enterBtn, 0.3);
       magnet(downloadBtn, 0.25);
+      magnet(nextBtn, 0.25);
 
       const stage = $("#stage");
       const stageWrap = $("#stageWrap");
