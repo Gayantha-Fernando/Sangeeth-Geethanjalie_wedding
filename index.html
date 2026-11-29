@@ -832,10 +832,7 @@
         .call(revealSite, null, "-=1.9");
     }
 
-    enterBtn.addEventListener("click", () => {
-      enterFullscreen();
-      openSite();
-    });
+    enterBtn.addEventListener("click", openSite);
     if (CONFIG.autoOpenAfterMs > 0) setTimeout(openSite, CONFIG.autoOpenAfterMs);
 
     // ----- Scroll-linked effects -----
