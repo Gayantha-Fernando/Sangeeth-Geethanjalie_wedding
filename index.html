@@ -460,6 +460,14 @@
     .enter-btn { margin-top: 20px; }
   }
 
+  /* Phones and tablets: flat, no 3D or overlay on the player (fixes dark/blank video) */
+  @media (hover: none), (max-width: 700px) {
+    .stage-wrap { perspective: none; }
+    .stage-inner { transform-style: flat; transform: none !important; }
+    .stage-inner::after { display: none; }
+    .stage-inner .frame { transform: translateZ(0); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .panel .sheen, .stage-inner::after { animation: none; }
   }
@@ -781,7 +789,7 @@
 
     gsap.set([".eyebrow", titleChars, "#weddingDate", wishWords, tagWords, "#download", "footer"], { opacity: 0 });
     gsap.set(titleChars, { yPercent: 110, rotateX: -80, transformOrigin: "50% 100%" });
-    gsap.set("#stageWrap", { rotateX: 30, y: 120, scale: 0.9 });
+    gsap.set("#stageWrap", { opacity: 0, y: 30 });
 
     // ----- Invitation intro -----
     const intro = gsap.timeline({ delay: 0.4 });
@@ -811,7 +819,7 @@
         .to("#weddingDate", { opacity: 1, duration: 1 }, "-=0.9")
         .fromTo(wishWords, { opacity: 0, y: 16, filter: "blur(10px)" },
                            { opacity: 1, y: 0, filter: "blur(0px)", stagger: 0.035, duration: 1 }, "-=0.7")
-        .to("#stageWrap", { rotateX: 0, y: 0, scale: 1, duration: 2.2 }, "-=1.2")
+        .to("#stageWrap", { opacity: 1, y: 0, duration: 1.4, ease: "power2.out" }, "-=1.2")
         .to("#download", { opacity: 1, duration: 1.2 }, "-=1.4")
         .to("footer", { opacity: 0.45, duration: 1.2 }, "-=1");
     }
@@ -841,10 +849,12 @@
       scrollTrigger: { trigger: "#tagline", start: "top 90%", end: "bottom 70%", scrub: true }
     });
 
-    gsap.fromTo("#stage", { y: 60 }, {
-      y: -60, ease: "none",
-      scrollTrigger: { trigger: "#stageWrap", start: "top bottom", end: "bottom top", scrub: true }
-    });
+    if (finePointer) {
+      gsap.fromTo("#stage", { y: 60 }, {
+        y: -60, ease: "none",
+        scrollTrigger: { trigger: "#stageWrap", start: "top bottom", end: "bottom top", scrub: true }
+      });
+    }
 
     gsap.fromTo("#download", { y: 30 }, {
       y: 0, ease: "power3.out",
