@@ -460,29 +460,6 @@
     .enter-btn { margin-top: 20px; }
   }
 
-  .video-tap {
-    position: absolute; inset: 0;
-    z-index: 2;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    display: flex; align-items: flex-end; justify-content: center;
-    padding-bottom: 16px;
-  }
-  .video-tap span {
-    font-family: var(--sans);
-    font-size: 0.62rem;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--gold-light);
-    background: rgba(8, 8, 12, 0.7);
-    border: 1px solid var(--gold-soft);
-    padding: 9px 18px;
-    border-radius: 999px;
-    pointer-events: none;
-  }
-  .video-tap[hidden] { display: none; }
-
   /* Phones and tablets: flat, no 3D or overlay on the player (fixes dark/blank video) */
   @media (hover: none), (max-width: 700px) {
     .stage-wrap { perspective: none; }
@@ -547,9 +524,6 @@
     <div class="stage-inner" id="stage">
       <div class="frame">
         <iframe id="player" allow="autoplay; fullscreen" allowfullscreen title="Wedding highlights"></iframe>
-        <button class="video-tap" id="videoTap" type="button" aria-label="Watch full screen">
-          <span>Tap to watch full screen</span>
-        </button>
       </div>
     </div>
   </div>
@@ -706,14 +680,6 @@
     downloadBtn.classList.add("disabled");
   }
 
-  // First tap on the video goes full screen, then the tap layer is removed
-  const videoTap = $("#videoTap");
-  if (!hasVideos) videoTap.hidden = true;
-  videoTap.addEventListener("click", () => {
-    enterFullscreen();
-    videoTap.hidden = true;
-  });
-
   // Download all videos, one after another
   downloadBtn.addEventListener("click", async () => {
     if (!hasVideos) return;
@@ -728,18 +694,6 @@
       if (i < videoIds.length - 1) await new Promise((r) => setTimeout(r, 1200));
     }
   });
-
-  /* ---------- Fullscreen player (browsers only allow this after a click) ---------- */
-  function enterFullscreen() {
-    if (!hasVideos) return;
-    const el = $("#stage");
-    const req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (!req) return;
-    try {
-      const p = req.call(el);
-      if (p && p.catch) p.catch(() => {});
-    } catch (e) {}
-  }
 
   /* ---------- Particle canvas (gold dust) ---------- */
   const canvas = $("#dust");
